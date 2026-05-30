@@ -3,7 +3,7 @@
 
 A Process‑Centric Model of the Milk Fat Globule Membrane (MFGM): Conditional Stability, Triadic Production, and Implications for Synthetic Milk Fat
 
-I.A.Monnox, E.M.Gradient
+I.A.Monnox
 
 Somerset, England
 
@@ -253,23 +253,13 @@ The conditional‑stability model therefore provides not only a conceptual frame
 
 The MFGM can be understood as a conditionally stable, process‑dependent interface governed by a triadic set of constraints. This reframing aligns with membrane biophysics, yields testable predictions, and opens pathways for synthetic milk fat production. By treating the MFGM as an engineerable interface rather than a biological given, we unlock new possibilities for food systems engineering and planetary health.
 
-## 10. Author Note
-
-### I.A.Monnox — Independent Researcher
-
-Background in production systems engineering and computational modelling, with four decades of experience in manufacturing process design and interface behaviour.
-
-### E.M.Gradient
-
-Assistant.
-
 ## Licence
 
 ![Creative Commons](https://i.creativecommons.org/l/by-nd/4.0/88x31.png)
 
 Licenced by I.A.Monnox under a [Creative Commons Attribution-NoDerivatives 4.0 International License](http://creativecommons.org/licenses/by-nd/4.0/)
 
-[^1]: Monnox, I. [Figure 5 - The Technological Component](https://tradecontrol.github.io/articles/tc_production/#components)) 2019
+[^1]: Monnox, I. Abstraction as Production: How Components Realise Meaning in Real and Virtual Systems 2026
 [^2]: Singh, H. “The milk fat globule membrane — structure and function.” *Journal of Dairy Science* 89, 2006.
 [^3]: Dewettinck, K. et al. “Nutritional and technological aspects of milk fat globule membrane material.” *International Dairy Journal* 18, 2008.
 [^4]: Walstra, P. *Dairy Science and Technology*. CRC Press, 2005.

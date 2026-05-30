@@ -2,9 +2,8 @@
 
 A Systems‑Engineering Method for Describing Component Behaviour, Interaction, and Semantics
 
-I.A.Monnox, E.M.Gradient
-
-Somerset, England
+I.A.Monnox  
+Somerset, England  
 
 23 May 2026
 
@@ -304,16 +303,6 @@ This ontology shows that abstraction is not a layer above reality but a producti
 The analysis also reveals a deeper limit: interfaces do not encode their own purpose. Meaning cannot be recovered from physical state. The capacity to project the interfaces through which a system will be completed — the structural definition of intelligence — originates outside the abstract plane. This is why simulation cannot produce intelligence, and why productive systems provide the clearest vantage point on the nature of abstraction.
 
 The framework developed here is not a new theory imposed on systems, but a description of the structure that production itself reveals. If a theory of systems cannot survive the earthquake of production, it is not yet about reality. The Trade Control schema is simply a practical demonstration of this ontology, modelled in three recursive tables.
-
-## 10. Author Note
-
-### I.A.Monnox — Independent Researcher
-
-Background in production systems engineering and computational modelling, with four decades of experience in manufacturing process design and interface behaviour.
-
-### E.M.Gradient
-
-Assistant.
 
 ## Licence
 

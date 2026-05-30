@@ -8,15 +8,23 @@ The papers fall into two categories:
 
 Documents that relate directly to the structure or operation of Trade Control, its execution model, or its design assumptions.
 
-[Abstraction as Production: How Components Realise Meaning in Real and Virtual Systems](SPO/p1-production-theory.md)
+### [Production Theory (SPO)](SPO/production-theory.md)
 
 A paper on how abstraction drives component design and system behaviour. Although written in general terms, it reflects the same architectural logic used throughout Trade Control.
+
+### [Applied Production Theory (APT)](APT/apt.md)
+
+A transaction‑grained framework for operating a recursive firm inside a capitalist economy.  
+
+### [Cash Statement Proofs (DEBK Invariants)](DEBK/debk.md)
+
+Formal proofs showing that profit after tax can be reconstructed from balance‑sheet deltas alone.  
 
 ## 2. Cross‑Domain Applied Models
 
 Documents that apply the same architectural reasoning to systems outside software, demonstrating how the approach behaves in unrelated domains.
 
-[The Milk‑Fat Globule Membrane as a Produced Interface](MFGM/p2-mfgm.md)
+### [The Milk‑Fat Globule Membrane as a Produced Interface](MFGM/mfgm.md)
 
 A worked example showing how the same component‑interaction model can be applied to a biological membrane system. Included here as an illustration of cross‑domain behaviour using the same engineering method.
 
