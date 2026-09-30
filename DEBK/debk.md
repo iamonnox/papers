@@ -6,15 +6,15 @@ I.A.Monnox
 Somerset, England  
 
 Published: 25 March 2026  
-Revised: 19 April 2026
+Revised: 29 September 2026
 
 ## Abstract
 
 This paper states and proves a unified DEBK invariant that reconstructs annual profit after tax from balance‑sheet deltas alone. The invariant holds for companies and sole traders, VAT‑registered and non‑registered businesses, and any chart of accounts that implements a simple balance‑constraint flag.
 
-Capital movement is defined directly from the balance sheet, independent of classification or equity‑movement conventions. Opening terms are handled explicitly, and Year‑1 treatment is formalised. The resulting identity produces profit after tax up to a small rounding residual, typically at penny resolution.
+Capital movement is defined directly from the balance sheet, independent of classification or equity‑movement conventions. Year‑1 opening terms are handled explicitly. Tax losses are carried in taxable‑profit units, keeping tax treatment coherent across losses and rate changes. The resulting identity produces profit after tax up to a small rounding residual, typically at penny resolution.
 
-The invariant is implemented in the Trade Control accounting engine and verified across [synthetic scenarios](https://tradecontrol.github.io/admin/admin-manager-dataset/). It provides a deterministic, classification‑agnostic foundation for automated accounts and real‑time financial reasoning.
+The invariant is implemented in the Trade Control accounting engine and verified across [synthetic scenarios](https://tradecontrol.github.io/admin/admin-manager-dataset/). It provides a deterministic, classification‑agnostic foundation for automated accounts, real‑time financial reasoning and AI‑assisted scheduling.
 
 ## 1. Purpose
 
@@ -31,7 +31,7 @@ The invariant is expressed entirely in terms of:
 - tax and loss‑carry mechanics  
 - explicit opening balances  
 
-Annual profit after tax is reconstructible from balance‑sheet deltas alone, up to a small rounding residual (typically pennies, and 1p in Year 1 for VAT‑registered businesses). There are no classification‑dependent bridge terms, no hand‑coded “equity movements”, and no tautological definitions. Capital movement is measured directly from the balance sheet.
+Annual profit after tax is reconstructible from balance‑sheet deltas alone, up to a small rounding residual (typically pennies, and 1p in Year 1 for VAT‑registered businesses). There are no classification‑dependent bridge terms or hand‑coded “equity movements”. The substantive claim is the independently testable bound on the residual, not the rearranged equality itself. Capital movement is measured directly from the balance sheet.
 
 ## 2. Core Definitions
 
@@ -66,10 +66,10 @@ Year 1 has no prior capital snapshot, so:
 OpeningCapital₁ = 0
 ```
 
-Two explicit opening terms capture the initial state:
+Two opening measures describe the initial state:
 
-- **OpeningPositionᵧ** — net opening balances on subjects (customers, suppliers, etc.).  
-- **OpeningAccountPositionᵧ** — net opening balances on cash/bank accounts (or other designated accounts).
+- **OpeningSubjectPositionᵧ** — net opening balances on subjects (customers, suppliers, etc.). This is diagnostic only: the corresponding debtors and creditors already appear in closing capital, so adding it to the bridge would double count them.
+- **OpeningAccountPositionᵧ** — net opening balances on cash/bank accounts. This is the explicit Year‑1 bridge term.
 
 For y > 1:
 
@@ -82,7 +82,7 @@ OpeningCapitalᵧ = ClosingCapitalᵧ₋₁
 For each year y:
 
 - **Profitᵧ** — profit before business tax  
-- **BusinessTaxExpenseᵧ** — tax charged for the year  
+- **BusinessTaxExpenseᵧ** — current tax charged for the year
 
 Then:
 
@@ -90,16 +90,24 @@ Then:
 ProfitAfterTaxᵧ = Profitᵧ − BusinessTaxExpenseᵧ
 ```
 
-### 2.5 Losses Carried Forward
+### 2.5 Loss Relief and Rate Changes
 
-Losses carried forward are derived from the tax balance and tax rate:
+Let **Tᵧ** be the taxable result, **Lᵧ₋₁** the opening loss pool, and **Aᵧ** a monetary tax adjustment. Under the default carry‑forward policy:
 
-- LossesCarriedForwardᵧ  
-- OpeningLossesCarriedForwardᵧ  
-- ClosingLossesCarriedForwardᵧ  
-- LossesCarriedForwardDeltaᵧ  
+```text
+LossUsedᵧ       = min(Lᵧ₋₁, max(Tᵧ, 0))
+ClosingLossᵧ    = Lᵧ₋₁ + max(−Tᵧ, 0) − LossUsedᵧ
+TaxableProfitᵧ  = max(Tᵧ − Lᵧ₋₁, 0)
+```
 
-These support analysis but do not appear directly in the invariant.
+Losses are therefore carried in taxable‑profit units, not inferred from a monetary tax balance. If an accounting year spans rates **rₘ** applying for **dₘ** days, its effective rate is:
+
+```text
+rᵧ = Σ(dₘrₘ) / Σdₘ
+BusinessTaxExpenseᵧ = rᵧ TaxableProfitᵧ + Aᵧ
+```
+
+Tax payments settle the liability but do not alter tax expense or the loss pool. Carryback, restricted loss use, marginal relief and deferred tax are policy extensions; they do not alter the equity invariant.
 
 ## 3. Year‑1 Treatment
 
@@ -110,10 +118,7 @@ OpeningCapital₁ = 0
 CapitalDelta₁ = ClosingCapital₁
 ```
 
-The entire initial state is represented by:
-
-- OpeningPosition₁  
-- OpeningAccountPosition₁  
+OpeningSubjectPosition₁ remains diagnostic because its balances are already represented in closing capital. OpeningAccountPosition₁ supplies the exceptional Year‑1 bridge term.
 
 For y > 1:
 
@@ -136,7 +141,6 @@ The bridge identity is:
 CapitalDeltaᵧ =
     ProfitAfterTaxᵧ
   + CapitalMovementᵧ
-  + OpeningPositionᵧ
   + OpeningAccountPositionᵧ
   + Varianceᵧ
 ```
@@ -148,11 +152,16 @@ Varianceᵧ =
     CapitalDeltaᵧ
   − (ProfitAfterTaxᵧ
   +   CapitalMovementᵧ
-  +   OpeningPositionᵧ
   +   OpeningAccountPositionᵧ)
 ```
 
-Varianceᵧ is a pure rounding residual, typically pennies.
+This equality defines the observed residual. The non‑trivial proposition is that, for correctly balanced records, it contains no economic or classification term and satisfies a known rounding bound **ρ**:
+
+```text
+|Varianceᵧ| ≤ ρ
+```
+
+A breach therefore identifies a reconciliation defect rather than creating a balancing item.
 
 ## 5. The Invariant
 
@@ -162,13 +171,12 @@ Rearranging the equity bridge yields the core invariant:
 ProfitAfterTaxᵧ =
     CapitalDeltaᵧ
   − CapitalMovementᵧ
-  − OpeningPositionᵧ
   − OpeningAccountPositionᵧ
   − Varianceᵧ
 ```
 
 **In words:**  
-Annual profit after tax is reconstructible from balance‑sheet deltas alone, plus explicit opening terms, up to a small rounding residual.
+Annual profit after tax is reconstructible from balance‑sheet deltas alone, plus the explicit opening account term, up to a small rounding residual.
 
 This holds for:
 
@@ -189,16 +197,25 @@ In later years the effect typically disappears or remains within the same tolera
 
 ## 7. Unified Business‑Tax Logic
 
-Trade Control uses a unified business‑tax model:
+Company and sole‑trader taxes share one accounting structure: each derives a liability from profit under its applicable statutory policy. Entity form changes rates, reliefs and payment rules, but not the underlying DEBK model.
 
-- a common tax‑statement view  
-- tax due, tax balance, and tax rate  
-- losses carried forward inferred from tax balance and rate  
-- business‑tax expense as the positive tax due for the year  
+The common algorithmic spine separates three quantities that must not be conflated:
 
-This logic feeds into ProfitAfterTaxᵧ and losses carried forward but does not alter the structure of the invariant.
+- taxable results and loss pools
+- current tax expense
+- payments against the tax liability
 
-## 8. Implementation
+Rate changes alter the calculation of BusinessTaxExpenseᵧ; losses alter TaxableProfitᵧ; payments alter neither. Company and sole‑trader policies may therefore calculate different liabilities from profit while sharing the same invariant and implementation structure.
+
+## 8. Temporal Consequence
+
+DEBK ordinarily describes the state produced by posted transactions. Here the primitive is a dated transaction in an ordered event stream; ledgers and financial periods are reporting partitions over that stream, not its computational boundary.
+
+A planned product may be expanded through its bill of materials into dependent production and supply‑chain transactions. At any temporal cut, a scheduler can evaluate quantities, projected bank balances, VAT and business tax together. It may then move, resize or resequence work before commitment and optimise under explicit rules—for example, no loss with maximum feasible throughput.
+
+Absolute timestamps may be translated provided their ordering, durations and applicable policy relationships are preserved. The invariant therefore gives an AI scheduler a deterministic test of whether a proposed plan is operationally feasible, financially affordable and tax‑aware.
+
+## 9. Implementation
 
 The invariant is implemented in the open‑source Trade Control codebase.  
 The SQL view [`Cash.vwEquityReconciliationByYear`](https://github.com/TradeControl/sqlnode/blob/HEAD/src/tcNodeDb4/Cash/Views/vwEquityReconciliationByYear.sql) computes:
@@ -212,6 +229,8 @@ The SQL view [`Cash.vwEquityReconciliationByYear`](https://github.com/TradeContr
 
 …exactly as defined in this paper.
 
+[`Cash.vwTaxBizComputationByYear`](https://github.com/TradeControl/sqlnode/blob/HEAD/src/tcNodeDb4/Cash/Views/vwTaxBizComputationByYear.sql) independently computes taxable losses, time‑weighted rates and current tax expense. The proof script checks abstract profit/loss sequences, rate changes, payment independence and the live equity bridge.
+
 ## Conclusion
 
 This paper establishes a single, unified DEBK invariant that holds for companies and sole traders, VAT‑registered and non‑registered businesses, and any chart of accounts that respects a simple balance‑constraint flag.
@@ -223,6 +242,7 @@ Benefits:
 - **Robustness** — classification‑agnostic and resistant to semantic drift  
 - **Auditability** — explicit, testable, open‑source implementation  
 - **Unification** — companies and sole traders share the same algebra and tax logic  
+- **Foresight** — planned production can be tested for quantity, cash and tax consequences before commitment
 
 Longer term, this provides:
 
@@ -252,6 +272,7 @@ For full source, see [`EXEC_DatasetSyntheticMIS.sql`](https://github.com/TradeCo
 ### Relevant objects
 
 - [`Cash.vwEquityReconciliationByYear`](https://github.com/TradeControl/sqlnode/blob/HEAD/src/tcNodeDb4/Cash/Views/vwEquityReconciliationByYear.sql)
+- [`Cash.vwTaxBizComputationByYear`](https://github.com/TradeControl/sqlnode/blob/HEAD/src/tcNodeDb4/Cash/Views/vwTaxBizComputationByYear.sql)
 - [`Cash.vwFlowReconciliationByYear`](https://github.com/TradeControl/sqlnode/blob/HEAD/src/tcNodeDb4/Cash/Views/vwFlowReconcilationByYear.sql)
 - [`Cash.vwProfitAndLossByYear`](https://github.com/TradeControl/sqlnode/blob/HEAD/src/tcNodeDb4/Cash/Views/vwProfitAndLossByYear.sql)
 - [`Cash.vwBalanceSheet`](https://github.com/TradeControl/sqlnode/blob/HEAD/src/tcNodeDb4/Cash/Views/vwBalanceSheet.sql)
@@ -261,15 +282,15 @@ For full source, see [`EXEC_DatasetSyntheticMIS.sql`](https://github.com/TradeCo
 
 ## Additional Scripts / Diagnostics
 
-To prove all four synthetic scenarios (profit/loss; VAT on/off), use:
+To execute the invariant proof against a prepared dataset, use:
 
 - [`PROOF_CashStatementReconciliation.sql`](https://github.com/TradeControl/sqlnode/blob/HEAD/src/tcNodeDb4/Scripts/PROOF_CashStatementReconciliation.sql)
 
-This script:
+This read‑only script:
 
-- regenerates the synthetic dataset for each scenario, and
-- executes the proof checks per scenario, and
-- returns a summary row plus any out-of-tolerance offenders.
+- proves abstract profit, loss, rate‑change and payment‑independence cases
+- independently recomputes the live tax result from accounting periods
+- reports any tax or equity‑bridge result outside tolerance
 
 ## Licence
 
